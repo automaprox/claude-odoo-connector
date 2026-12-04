@@ -1,0 +1,38 @@
+slug: resumen-ejecutivo
+name: Resumen ejecutivo periódico
+description: >-
+  Informe breve (2-4 páginas) para dirección con la evolución del periodo: ventas, facturación,
+  cobros, pipeline y proyectos. Ideal mensual o trimestral.
+cover:
+  enabled: true
+  document_label: Resumen ejecutivo
+  confidentiality: Documento confidencial — dirección
+table_of_contents: false
+number_sections: true
+default_formats: [pdf]
+style_notes: Muy conciso, orientado a decisiones. Cada apartado comienza con la idea principal.
+sections:
+  - key: claves_periodo
+    title: Claves del periodo
+    expects: [text, kpis]
+    guidance: 3-5 mensajes clave y KPI con comparativa respecto al periodo anterior (trend up/down/flat).
+  - key: ventas
+    title: Ventas y facturación
+    expects: [text, charts, tables]
+    guidance: Pedidos confirmados y facturado por mes; principales clientes del periodo.
+  - key: cobros
+    title: Cobros y riesgo
+    required: false
+    expects: [text, tables]
+    guidance: Pendiente de cobro, vencido por antigüedad y clientes con mayor riesgo.
+  - key: pipeline
+    title: Pipeline comercial
+    expects: [text, charts]
+    guidance: Valor abierto y ponderado, previsión de cierre.
+  - key: operaciones
+    title: Proyectos y operaciones
+    required: false
+    expects: [text, tables]
+  - key: decisiones
+    title: Decisiones y próximos pasos
+    expects: [text]

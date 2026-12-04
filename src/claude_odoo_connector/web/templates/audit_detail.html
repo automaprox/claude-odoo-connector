@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block title %}Registro #{{ e.id }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Registro de auditoría #{{ e.id }}</h1><p><a href="/audit">← Volver</a></p></div></div>
+<div class="card"><dl class="kv">
+  <dt>Fecha</dt><dd>{{ e.ts|dt(True) }}</dd>
+  <dt>Origen</dt><dd>{{ e.actor_type }} · {{ e.actor_label }}</dd>
+  <dt>Credencial</dt><dd class="mono">{{ e.principal_key or '—' }}</dd>
+  <dt>Instancia</dt><dd>{{ e.connection_label or '—' }} {% if e.database %}(BD <span class="mono">{{ e.database }}</span>){% endif %}</dd>
+  <dt>Acción</dt><dd>{{ e.action }} <span class="badge">{{ e.category }}</span></dd>
+  <dt>Modelo</dt><dd class="mono">{{ e.model or '—' }}</dd>
+  <dt>Registros</dt><dd>{{ e.record_ids|join(', ') if e.record_ids else '—' }}</dd>
+  <dt>Estado</dt><dd><span class="badge {{ e.status }}">{{ e.status }}</span></dd>
+  <dt>Mensaje</dt><dd>{{ e.message or '—' }}</dd>
+  <dt>Duración</dt><dd>{{ e.duration_ms or '—' }} ms</dd>
+  <dt>IP</dt><dd>{{ e.ip or '—' }}</dd>
+  <dt>Sesión MCP</dt><dd class="mono">{{ e.mcp_session or '—' }}</dd>
+</dl>
+<h3>Parámetros (secretos redactados)</h3>
+<pre class="light">{{ e.params|tojson(indent=2) if e.params else '—' }}</pre></div>
+{% endblock %}

@@ -1,0 +1,64 @@
+{% extends "base.html" %}{% block title %}Accesos MCP{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Accesos MCP</h1><p>Credenciales con las que Claude se conecta al servidor MCP. Cada acceso pertenece a un usuario y sólo ve las instancias que se le asignan.</p></div><a class="btn" href="/help">Guía de conexión</a></div>
+
+{% if new_token %}
+<div class="card" id="nuevo-token">
+  <h2>Token «{{ new_token.name }}» creado</h2>
+  <div class="alert warn">Cópialo ahora: <b>no volverá a mostrarse</b>. Guárdalo como un secreto (no lo pegues en chats ni documentos).</div>
+  <div class="secret-box"><span id="tok">{{ new_token.value }}</span><button class="btn small" type="button" data-copy="tok">Copiar</button></div>
+  <p class="muted">Úsalo como cabecera <code>Authorization: Bearer &lt;token&gt;</code> en el conector. Ver <a href="/help">Conectar Claude</a>.</p>
+</div>
+{% endif %}
+
+<div class="grid cols-2">
+<div class="card">
+  <h2>Nuevo token de acceso personal</h2>
+  <form method="post" action="/access/tokens">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <div class="field"><label>Nombre</label><input type="text" name="name" required maxlength="120" placeholder="Claude Code - portátil de Ana"></div>
+    <fieldset><legend>Instancias autorizadas</legend>
+      <label class="check"><input type="checkbox" name="all_connections" data-toggle-all=".conn-choice"><span>Todas las instancias (incluidas las futuras)</span></label>
+      {% for c in connections %}<label class="check"><input class="conn-choice" type="checkbox" name="connection_ids" value="{{ c.id }}"><span>{{ c.name }} <small class="mono">{{ c.database }}</small></span></label>{% endfor %}
+    </fieldset>
+    <fieldset><legend>Permisos</legend>
+      <label class="check"><input type="checkbox" checked disabled><span>Lectura</span></label>
+      <label class="check"><input type="checkbox" name="write" {{ 'disabled' if user.role == 'viewer' }}><span>Escritura <small>Sujeta además a la política de cada instancia.{% if user.role == 'viewer' %} Tu rol no permite escritura.{% endif %}</small></span></label>
+    </fieldset>
+    <div class="field"><label>Caducidad</label><select name="expires_days"><option value="30">30 días</option><option value="90" selected>90 días</option><option value="365">1 año</option><option value="0">Sin caducidad</option></select></div>
+    <button class="btn primary">Crear token</button>
+  </form>
+</div>
+<div class="card"><h2>¿Token u OAuth?</h2>
+  <p><b>OAuth</b> (recomendado para claude.ai y Claude Desktop): en Claude añade un conector personalizado con la URL <code>{{ settings.mcp_resource_url }}</code>. Claude abrirá este panel para que inicies sesión y elijas instancias y permisos.</p>
+  <p><b>Token personal</b>: para Claude Code, la API de Anthropic o conectores con cabeceras personalizadas. Se envía como <code>Authorization: Bearer</code>.</p>
+  <p class="muted">Ambos se pueden revocar aquí al instante. Todo uso queda en la auditoría.</p>
+</div>
+</div>
+
+<div class="card flush"><div class="card-head pad"><h2>Tokens personales</h2></div>
+<table class="list"><thead><tr><th>Nombre</th>{% if is_admin %}<th>Usuario</th>{% endif %}<th>Instancias</th><th>Permisos</th><th>Último uso</th><th>Caduca</th><th>Estado</th><th></th></tr></thead><tbody>
+{% for t in tokens %}<tr>
+  <td><b>{{ t.name }}</b><br><small class="mono">{{ t.token_prefix }}…</small></td>
+  {% if is_admin %}<td><small>{{ t.user.email }}</small></td>{% endif %}
+  <td><small>{% if t.all_connections %}Todas{% else %}{% for i in t.connection_ids %}{{ conn_names.get(i, '#' ~ i) }}{{ ', ' if not loop.last }}{% endfor %}{% endif %}</small></td>
+  <td>{% for s in t.scopes %}<span class="badge {{ 'warn' if 'write' in s else 'info' }}">{{ 'escritura' if 'write' in s else 'lectura' }}</span> {% endfor %}</td>
+  <td><small>{{ t.last_used_at|dt }}</small></td><td><small>{{ t.expires_at|dt if t.expires_at else 'Nunca' }}</small></td>
+  <td>{% if t.revoked_at %}<span class="badge error">revocado</span>{% else %}<span class="badge ok">activo</span>{% endif %}</td>
+  <td class="right">{% if not t.revoked_at %}<form class="inline" method="post" action="/access/tokens/{{ t.id }}/revoke" data-confirm="¿Revocar este token? Dejará de funcionar inmediatamente."><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="btn small danger">Revocar</button></form>{% endif %}</td>
+</tr>{% else %}<tr><td colspan="8" class="empty">No hay tokens.</td></tr>{% endfor %}
+</tbody></table></div>
+
+<div class="card flush"><div class="card-head pad"><h2>Autorizaciones OAuth</h2></div>
+<table class="list"><thead><tr><th>Cliente</th>{% if is_admin %}<th>Usuario</th>{% endif %}<th>Instancias</th><th>Permisos</th><th>Concedida</th><th>Último uso</th><th>Estado</th><th></th></tr></thead><tbody>
+{% for g in grants %}<tr>
+  <td><b>{{ g.client.client_info.get('client_name') or g.client_id }}</b></td>
+  {% if is_admin %}<td><small>{{ g.user.email }}</small></td>{% endif %}
+  <td><small>{% if g.all_connections %}Todas{% else %}{% for i in g.connection_ids %}{{ conn_names.get(i, '#' ~ i) }}{{ ', ' if not loop.last }}{% endfor %}{% endif %}</small></td>
+  <td>{% for s in g.scopes %}<span class="badge {{ 'warn' if 'write' in s else 'info' }}">{{ 'escritura' if 'write' in s else 'lectura' }}</span> {% endfor %}</td>
+  <td><small>{{ g.created_at|dt }}</small></td><td><small>{{ g.last_used_at|dt }}</small></td>
+  <td>{% if g.revoked_at %}<span class="badge error">revocada</span>{% else %}<span class="badge ok">activa</span>{% endif %}</td>
+  <td class="right">{% if not g.revoked_at %}<form class="inline" method="post" action="/access/grants/{{ g.id }}/revoke" data-confirm="¿Revocar esta autorización?"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="btn small danger">Revocar</button></form>{% endif %}</td>
+</tr>{% else %}<tr><td colspan="8" class="empty">Ninguna autorización OAuth.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

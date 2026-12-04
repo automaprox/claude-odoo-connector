@@ -1,0 +1,39 @@
+slug: informe-cliente
+name: Informe de situación de cliente
+description: >-
+  Ficha completa de un cliente para preparar una reunión o enviar al propio cliente: datos,
+  relación comercial, pedidos, facturas, proyectos, actividad y próximos pasos.
+cover:
+  enabled: true
+  document_label: Informe de cliente
+  confidentiality: Documento confidencial
+table_of_contents: false
+number_sections: true
+default_formats: [pdf, docx]
+style_notes: >-
+  Tono cordial y profesional. Si el documento va dirigido al cliente, evita información interna
+  (márgenes, notas internas, valoraciones sobre el cliente).
+sections:
+  - key: datos_cliente
+    title: Datos del cliente
+    expects: [text, tables]
+    guidance: Razón social, NIF, dirección, contactos principales, comercial asignado.
+  - key: relacion_comercial
+    title: Relación comercial
+    expects: [text, kpis]
+    guidance: Antigüedad, facturación acumulada y del último año, nº de pedidos, oportunidades abiertas.
+  - key: pedidos_facturas
+    title: Pedidos y facturas
+    expects: [tables]
+    guidance: Últimos pedidos y facturas con estado de cobro.
+  - key: proyectos
+    title: Proyectos y servicios en curso
+    required: false
+    expects: [text, tables]
+  - key: actividad
+    title: Actividad reciente
+    required: false
+    expects: [text, tables]
+  - key: proximos_pasos
+    title: Próximos pasos
+    expects: [text]

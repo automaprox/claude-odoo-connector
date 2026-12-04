@@ -1,0 +1,26 @@
+# Caddy obtiene y renueva automáticamente el certificado de Let's Encrypt para COC_DOMAIN.
+{
+	email {$ACME_EMAIL}
+}
+
+{$COC_DOMAIN} {
+	encode zstd gzip
+
+	# Las respuestas MCP en streaming (SSE) no deben almacenarse en búfer.
+	reverse_proxy app:8000 {
+		flush_interval -1
+		header_up X-Forwarded-Proto {scheme}
+		transport http {
+			read_timeout 10m
+		}
+	}
+
+	request_body {
+		max_size 20MB
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}

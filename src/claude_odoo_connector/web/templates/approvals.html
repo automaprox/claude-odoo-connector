@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block title %}Aprobaciones{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Aprobaciones</h1><p>Operaciones solicitadas por Claude que, según la política de la instancia, requieren aprobación de una persona.</p></div></div>
+<div class="card flush"><div class="card-head pad"><h2>Pendientes</h2></div>
+<table class="list"><thead><tr><th>Solicitada</th><th>Instancia</th><th>Operación</th><th>Solicitante</th><th class="right">Decisión</th></tr></thead><tbody>
+{% for op in pending %}<tr>
+  <td class="nowrap"><small>{{ op.created_at|dt }}<br>caduca {{ op.expires_at|dt }}</small></td>
+  <td><b>{{ op.connection.name }}</b><br><small class="mono">{{ op.connection.database }}</small></td>
+  <td><span class="badge {{ 'error' if op.kind == 'unlink' else 'warn' }}">{{ op.kind }}</span> <span class="mono">{{ op.model }}</span><br>{{ op.summary }}
+    <details><summary><small>Datos exactos</small></summary><pre class="light">{{ op.payload|tojson(indent=2) }}</pre></details></td>
+  <td><small>{{ op.actor_label }}</small></td>
+  <td class="right nowrap">{% if role_level >= 2 %}
+    <form class="inline" method="post" action="/approvals/{{ op.id }}" data-confirm="¿Aprobar y ejecutar esta operación en Odoo?"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="btn small primary" name="decision" value="approve">Aprobar</button></form>
+    <form class="inline" method="post" action="/approvals/{{ op.id }}"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="btn small danger" name="decision" value="reject">Rechazar</button></form>
+  {% else %}<small class="muted">Requiere rol operador</small>{% endif %}</td>
+</tr>{% else %}<tr><td colspan="5" class="empty">No hay operaciones pendientes de aprobación.</td></tr>{% endfor %}
+</tbody></table></div>
+<div class="card flush"><div class="card-head pad"><h2>Historial reciente</h2></div>
+<table class="list"><thead><tr><th>Fecha</th><th>Instancia</th><th>Operación</th><th>Modo</th><th>Estado</th><th>Decidida por</th></tr></thead><tbody>
+{% for op in history %}<tr><td class="nowrap"><small>{{ op.created_at|dt }}</small></td><td>{{ op.connection.name }}</td><td><small>{{ op.summary[:220] }}</small>{% if op.result and op.result.error %}<br><small class="muted">{{ op.result.error }}</small>{% endif %}</td>
+<td><span class="badge">{{ {'chat':'chat','panel':'panel'}[op.mode] }}</span></td>
+<td><span class="badge {{ {'executed':'ok','rejected':'error','failed':'error','expired':'warn','cancelled':''}[op.status] }}">{{ op.status }}</span></td><td><small>{{ op.decided_by or '—' }}</small></td></tr>
+{% else %}<tr><td colspan="6" class="empty">Sin historial.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block title %}Informes generados{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Informes generados</h1><p>Documentos creados por Claude o desde el panel. Se conservan en el volumen persistente del servidor.</p></div>
+<form method="get" class="filters"><div class="field"><label>Instancia</label><select name="connection" data-autosubmit><option value="">Todas</option>{% for c in connections %}<option value="{{ c.id }}" {{ 'selected' if selected == c.id }}>{{ c.name }}</option>{% endfor %}</select></div></form></div>
+<div class="card flush"><table class="list"><thead><tr><th>Fecha</th><th>Título</th><th>Plantilla</th><th>Instancia</th><th>Generado por</th><th>Descargar</th><th></th></tr></thead><tbody>
+{% for r in items %}<tr>
+  <td class="nowrap"><small>{{ r.created_at|dt }}</small></td><td><b>{{ r.title }}</b><br><small class="mono">{{ r.id[:10] }}</small></td>
+  <td><small>{{ r.template_slug }} v{{ r.template_version }}</small></td><td>{{ r.connection_label or '—' }}</td><td><small>{{ r.created_by }}</small></td>
+  <td class="nowrap">{% for fmt, f in r.files.items() %}<a class="btn small" href="/reports/{{ r.id }}/download/{{ fmt }}">{{ fmt|upper }} <small>{{ f.size|size }}</small></a> {% endfor %}</td>
+  <td class="right">{% if role_level >= 2 %}<form class="inline" method="post" action="/reports/{{ r.id }}/delete" data-confirm="¿Eliminar este informe y sus archivos?"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="btn small danger">Eliminar</button></form>{% endif %}</td>
+</tr>{% else %}<tr><td colspan="7" class="empty">Todavía no se han generado informes.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

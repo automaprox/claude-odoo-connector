@@ -1,0 +1,68 @@
+slug: situacion-comercial
+name: Informe de situación comercial
+description: >-
+  Estado del CRM y de la actividad comercial: pipeline, oportunidades, actividad, indicadores,
+  incidencias, conclusiones y recomendaciones. Para dirección comercial o para un cliente.
+cover:
+  enabled: true
+  document_label: Informe de situación comercial
+  confidentiality: Documento confidencial — uso interno
+table_of_contents: true
+number_sections: true
+default_formats: [pdf]
+style_notes: >-
+  Redacción profesional en español, tono ejecutivo y objetivo. Cifras con separador de miles y moneda.
+  Sin referencias a modelos ni campos técnicos de Odoo. No menciones que el texto lo ha generado una IA.
+sections:
+  - key: resumen_ejecutivo
+    title: Resumen ejecutivo
+    expects: [text, kpis]
+    guidance: >-
+      5-8 líneas con las conclusiones clave y 4-6 KPI principales (valor del pipeline abierto,
+      nº de oportunidades abiertas, tasa de conversión, ingresos ganados en el periodo, oportunidades vencidas).
+    suggested_data:
+      - "crm.lead: aggregate_records por stage_id con expected_revenue:sum (type = opportunity)"
+      - "crm.lead: ganadas/perdidas del periodo"
+  - key: situacion_crm
+    title: Situación general del CRM
+    expects: [text, tables, charts]
+    guidance: Distribución del pipeline por etapa (número e importe), equipos y comerciales. Gráfico por etapa.
+    suggested_data:
+      - "crm.lead: aggregate_records group_by stage_id y user_id"
+  - key: analisis_oportunidades
+    title: Análisis de oportunidades
+    expects: [text, tables, charts]
+    guidance: >-
+      Principales oportunidades por importe, probabilidad y fecha prevista de cierre; concentración por
+      cliente; evolución mensual de creación y cierre.
+  - key: oportunidades_pendientes
+    title: Oportunidades pendientes
+    expects: [text, tables]
+    guidance: >-
+      Oportunidades abiertas que requieren acción: sin actividad planificada, con fecha de cierre vencida
+      o estancadas. Tabla con cliente, oportunidad, importe, etapa, responsable y motivo.
+  - key: actividad_comercial
+    title: Actividad comercial
+    expects: [text, tables, charts]
+    guidance: Actividades planificadas, vencidas y realizadas por comercial; presupuestos enviados y pedidos confirmados.
+    suggested_data:
+      - "mail.activity filtrado por res_model = crm.lead"
+      - "sale.order por state y user_id"
+  - key: indicadores
+    title: Indicadores y estadísticas
+    expects: [kpis, tables, charts]
+    guidance: Tasa de conversión, ticket medio, ciclo medio de venta, valor ponderado del pipeline, comparativas.
+  - key: incidencias
+    title: Incidencias detectadas
+    expects: [text, tables]
+    guidance: >-
+      Problemas de calidad de datos y de proceso: oportunidades sin cliente, sin importe, sin responsable,
+      contactos sin email/teléfono, duplicados probables.
+  - key: conclusiones
+    title: Conclusiones
+    expects: [text]
+    guidance: Conclusiones objetivas basadas en los datos anteriores.
+  - key: recomendaciones
+    title: Recomendaciones
+    expects: [text]
+    guidance: Acciones concretas, priorizadas y con responsable sugerido.

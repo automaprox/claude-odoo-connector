@@ -1,0 +1,47 @@
+{% extends "base.html" %}{% block title %}{{ name or 'Nueva plantilla' }}{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>{{ name or 'Nueva plantilla' }}</h1><p>{% if tpl %}<span class="mono">{{ tpl.slug }}</span> · versión {{ tpl.version }}{% else %}Define los apartados del informe en YAML.{% endif %}</p></div>
+  {% if tpl and role_level >= 2 %}<form method="post" action="/templates/{{ tpl.id }}/preview"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="btn">Vista previa PDF</button></form>{% endif %}</div>
+{% for e in errors or [] %}<div class="alert error">{{ e }}</div>{% endfor %}
+<div class="grid cols-2">
+<div class="card">
+<form method="post" action="{{ '/templates/%d' % tpl.id if tpl else '/templates/new' }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <div class="form-row">
+    <div class="field"><label>Nombre</label><input type="text" name="name" value="{{ name }}" required></div>
+    <div class="field"><label>Identificador</label><input type="text" name="slug" value="{{ slug }}" pattern="[a-z0-9][a-z0-9\-]{1,62}" {{ 'disabled' if tpl else 'required' }}><div class="hint">Minúsculas, números y guiones. No se puede cambiar.</div></div>
+  </div>
+  <div class="form-row">
+    <div class="field"><label>Identidad corporativa</label><select name="branding_id"><option value="">Predeterminada</option>{% for b in brandings %}<option value="{{ b.id }}" {{ 'selected' if branding_id == b.id }}>{{ b.name }}</option>{% endfor %}</select></div>
+    <div class="field"><label>&nbsp;</label><label class="check"><input type="checkbox" name="is_active" {{ 'checked' if not tpl or tpl.is_active }}><span>Activa (visible para Claude)</span></label></div>
+  </div>
+  <div class="field"><label>Especificación (YAML)</label><textarea class="code" name="spec" spellcheck="false" {{ 'readonly' if role_level < 2 }}>{{ spec_text }}</textarea></div>
+  {% if role_level >= 2 %}<button class="btn primary">Guardar plantilla</button>{% endif %}
+</form>
+{% if tpl and not tpl.is_builtin and role_level >= 3 %}
+<form method="post" action="/templates/{{ tpl.id }}/delete" data-confirm="¿Eliminar la plantilla?" class="actions"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="btn danger small">Eliminar plantilla</button></form>
+{% endif %}
+</div>
+<div class="card"><h2>Referencia</h2>
+<pre class="light">description: Texto que ve Claude para elegir la plantilla
+cover:
+  enabled: true              # portada con identidad corporativa
+  document_label: Informe de situación comercial
+  confidentiality: Documento confidencial
+table_of_contents: true      # índice con números de página
+number_sections: true
+orientation: portrait        # o landscape
+default_formats: [pdf]       # pdf, docx, xlsx
+style_notes: Indicaciones de redacción para Claude
+sections:                    # orden fijo
+  - key: resumen_ejecutivo   # a-z, 0-9, _
+    title: Resumen ejecutivo
+    required: true
+    expects: [text, kpis]    # text, kpis, tables, charts
+    guidance: Qué debe contener el apartado
+    suggested_data:
+      - "crm.lead agrupado por stage_id"</pre>
+<p class="muted">Cada cambio incrementa la versión; los informes registran la versión de plantilla con la que se generaron.</p>
+</div>
+</div>
+{% endblock %}

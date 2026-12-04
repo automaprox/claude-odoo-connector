@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>{{ title }}</title>
+<meta name="author" content="{{ branding.company_name }}">
+<meta name="generator" content="Claude–Odoo Connector">
+<style>
+{{ css|safe }}
+:root { --primary: {{ branding.primary_color }}; --accent: {{ branding.accent_color }}; }
+@page {
+  size: A4 {{ orientation }};
+  @bottom-left { content: "{{ footer_left|css_str }}"; }
+  @bottom-right { content: "Página " counter(page) " de " counter(pages); }
+  @top-right { content: "{{ header_right|css_str }}"; }
+}
+</style>
+</head>
+<body>
+
+{% if spec.cover.enabled %}
+<section class="cover">
+  <div class="cover-band"></div>
+  <div class="cover-top">
+    {% if logo_uri %}<img class="cover-logo" src="{{ logo_uri }}" alt="">{% else %}<div class="cover-company">{{ branding.company_name }}</div>{% endif %}
+  </div>
+  <div class="cover-body">
+    <div class="cover-label">{{ spec.cover.document_label }}</div>
+    <h1 class="cover-title">{{ title }}</h1>
+    {% if subtitle %}<div class="cover-subtitle">{{ subtitle }}</div>{% endif %}
+  </div>
+  <table class="cover-meta">
+    {% if prepared_for %}<tr><th>Empresa analizada</th><td>{{ prepared_for }}</td></tr>{% endif %}
+    {% if period %}<tr><th>Periodo</th><td>{{ period }}</td></tr>{% endif %}
+    <tr><th>Fecha de emisión</th><td>{{ issued_on }}</td></tr>
+    <tr><th>Elaborado por</th><td>{{ branding.company_name }}</td></tr>
+    <tr><th>Referencia</th><td>{{ reference }}</td></tr>
+  </table>
+  <div class="cover-confidential">{{ spec.cover.confidentiality }}</div>
+</section>
+{% endif %}
+
+{% if spec.table_of_contents and sections|length > 2 %}
+<section class="toc">
+  <h2 class="toc-title">Índice</h2>
+  <ul>
+  {% for s in sections %}
+    <li><a href="#sec-{{ s.spec.key }}"><span class="toc-num">{{ s.number }}</span>{{ s.spec.title }}</a></li>
+  {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+<main>
+{% for s in sections %}
+<section class="section" id="sec-{{ s.spec.key }}">
+  <h2><span class="num">{{ s.number }}</span>{{ s.spec.title }}</h2>
+  {% if s.content.kpis %}
+  <div class="kpis">
+    {% for k in s.content.kpis %}
+    <div class="kpi">
+      <div class="kpi-label">{{ k.label }}</div>
+      <div class="kpi-value">{{ k.value_fmt }}{% if k.trend == 'up' %}<span class="trend up">▲</span>{% elif k.trend == 'down' %}<span class="trend down">▼</span>{% elif k.trend == 'flat' %}<span class="trend flat">●</span>{% endif %}</div>
+      {% if k.hint %}<div class="kpi-hint">{{ k.hint }}</div>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+  {% if s.html %}<div class="prose">{{ s.html|safe }}</div>{% endif %}
+  {% for c in s.charts %}
+  <figure class="chart">
+    {% if c.title %}<figcaption>{{ c.title }}</figcaption>{% endif %}
+    <img src="{{ c.uri }}" alt="{{ c.title }}">
+  </figure>
+  {% endfor %}
+  {% for t in s.content.tables %}
+  <div class="table-block">
+    {% if t.title %}<div class="table-title">{{ t.title }}</div>{% endif %}
+    <table class="data">
+      <thead><tr>{% for col in t.columns %}<th>{{ col }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {% for row in t.rows_fmt %}<tr>{% for cell in row %}<td class="{{ cell.cls }}">{{ cell.text }}</td>{% endfor %}</tr>{% endfor %}
+      </tbody>
+    </table>
+    {% if t.note %}<div class="table-note">{{ t.note }}</div>{% endif %}
+  </div>
+  {% endfor %}
+</section>
+{% endfor %}
+</main>
+
+<section class="colophon">
+  <p>Informe elaborado a partir de los datos registrados en Odoo{% if database %} (base de datos «{{ database }}»){% endif %} a fecha {{ issued_on }}.
+  Plantilla «{{ spec.name }}» v{{ template_version }}. Ref. {{ reference }}.</p>
+</section>
+</body>
+</html>

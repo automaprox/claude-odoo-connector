@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block title %}Usuarios del panel{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Usuarios del panel</h1><p><b>Administrador</b>: todo. <b>Operador</b>: instancias, pruebas, aprobaciones, plantillas e informes. <b>Consulta</b>: lectura, auditoría y tokens de solo lectura.</p></div></div>
+<div class="card flush"><table class="list"><thead><tr><th>Usuario</th><th>Rol</th><th>Último acceso</th><th>Estado</th><th>Editar</th></tr></thead><tbody>
+{% for u in items %}<tr>
+  <td><b>{{ u.name }}</b><br><small>{{ u.email }}</small></td><td>{{ ROLE_LABEL[u.role] }}</td><td><small>{{ u.last_login_at|dt }}</small></td>
+  <td>{% if u.is_active %}<span class="badge ok">activo</span>{% else %}<span class="badge">inactivo</span>{% endif %}{% if u.locked_until %}<br><small>bloqueado hasta {{ u.locked_until|dt }}</small>{% endif %}</td>
+  <td><details><summary>Editar</summary>
+    <form method="post" action="/users"><input type="hidden" name="csrf_token" value="{{ csrf }}"><input type="hidden" name="id" value="{{ u.id }}">
+      <div class="field"><label>Nombre</label><input type="text" name="name" value="{{ u.name }}"></div>
+      <div class="field"><label>Rol</label><select name="role">{% for r, l in ROLE_LABEL.items() %}<option value="{{ r }}" {{ 'selected' if u.role == r }}>{{ l }}</option>{% endfor %}</select></div>
+      <label class="check"><input type="checkbox" name="is_active" {{ 'checked' if u.is_active }}><span>Activo</span></label>
+      <div class="field"><label>Nueva contraseña (opcional)</label><input type="password" name="password" autocomplete="new-password"></div>
+      <button class="btn small primary">Guardar</button></form></details></td>
+</tr>{% endfor %}
+</tbody></table></div>
+<div class="card"><h2>Nuevo usuario</h2>
+<form method="post" action="/users"><input type="hidden" name="csrf_token" value="{{ csrf }}">
+  <div class="form-row three"><div class="field"><label>Nombre</label><input type="text" name="name" required></div>
+    <div class="field"><label>Correo</label><input type="email" name="email" required></div>
+    <div class="field"><label>Rol</label><select name="role">{% for r, l in ROLE_LABEL.items() %}<option value="{{ r }}">{{ l }}</option>{% endfor %}</select></div></div>
+  <div class="field"><label>Contraseña inicial</label><input type="password" name="password" required autocomplete="new-password"></div>
+  <input type="hidden" name="is_active" value="on">
+  <button class="btn primary">Crear usuario</button>
+</form></div>
+{% endblock %}

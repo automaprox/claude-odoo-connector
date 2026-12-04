@@ -1,0 +1,90 @@
+# Claude–Odoo Connector — despliegue de producción
+#   docker compose up -d            (app + PostgreSQL + Caddy con HTTPS automático)
+#   docker compose --profile backup run --rm backup   (copia de seguridad manual)
+name: claude-odoo-connector
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "5" }
+
+services:
+  app:
+    build: .
+    image: claude-odoo-connector:${COC_VERSION:-latest}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      COC_DATABASE_URL: postgresql+asyncpg://coc:${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}@db:5432/coc
+      COC_DATA_DIR: /data
+      FORWARDED_ALLOW_IPS: "*"
+    volumes:
+      - app-data:/data
+    depends_on:
+      db: { condition: service_healthy }
+    expose: ["8000"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8000/readyz"]
+      interval: 30s
+      timeout: 5s
+      start_period: 40s
+      retries: 3
+    read_only: true
+    tmpfs: ["/tmp"]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    logging: *logging
+
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: coc
+      POSTGRES_USER: coc
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Define POSTGRES_PASSWORD en .env}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U coc -d coc"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    security_opt: ["no-new-privileges:true"]
+    logging: *logging
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      app: { condition: service_healthy }
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      COC_DOMAIN: ${COC_DOMAIN:?Define COC_DOMAIN en .env}
+      ACME_EMAIL: ${ACME_EMAIL:?Define ACME_EMAIL en .env (avisos de Let's Encrypt)}
+    volumes:
+      - ./deploy/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    logging: *logging
+
+  backup:
+    image: postgres:16-alpine
+    profiles: ["backup"]
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      BACKUP_RETENTION_DAYS: ${BACKUP_RETENTION_DAYS:-14}
+    volumes:
+      - ./backups:/backups
+      - app-data:/data:ro
+      - ./deploy/scripts/backup-inside.sh:/backup.sh:ro
+    entrypoint: ["/bin/sh", "/backup.sh"]
+    depends_on:
+      db: { condition: service_healthy }
+
+volumes:
+  app-data:
+  db-data:
+  caddy-data:
+  caddy-config:

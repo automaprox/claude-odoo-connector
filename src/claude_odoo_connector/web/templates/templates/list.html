@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block title %}Plantillas de informe{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Plantillas de informe</h1><p>Estructura fija de cada tipo de informe. Claude debe rellenar todos los apartados obligatorios en este orden.</p></div>
+  {% if role_level >= 2 %}<a class="btn primary" href="/templates/new">Nueva plantilla</a>{% endif %}</div>
+<div class="card flush"><table class="list"><thead><tr><th>Plantilla</th><th>Apartados</th><th>Formatos</th><th>Versión</th><th>Estado</th><th class="right"></th></tr></thead><tbody>
+{% for t in items %}<tr>
+  <td><a href="/templates/{{ t.id }}"><b>{{ t.name }}</b></a> {% if t.is_builtin %}<span class="badge info">incluida</span>{% endif %}<br><small class="mono">{{ t.slug }}</small><br><small>{{ t.description[:200] }}</small></td>
+  <td>{{ t.spec.sections|length }}</td><td><small>{{ (t.spec.default_formats or ['pdf'])|join(', ') }}</small></td><td>v{{ t.version }}</td>
+  <td>{% if t.is_active %}<span class="badge ok">activa</span>{% else %}<span class="badge">inactiva</span>{% endif %}</td>
+  <td class="right nowrap">{% if role_level >= 2 %}<form class="inline" method="post" action="/templates/{{ t.id }}/preview"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="btn small">Vista previa PDF</button></form>
+    <a class="btn small" href="/templates/new?source={{ t.id }}">Duplicar</a>{% endif %}</td>
+</tr>{% else %}<tr><td colspan="6" class="empty">No hay plantillas.</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

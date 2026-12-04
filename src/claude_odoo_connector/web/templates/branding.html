@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block title %}Identidad corporativa{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Identidad corporativa</h1><p>Logotipo, colores y pie de página de los informes. Puedes tener varias (p. ej. una por marca) y asignarlas a plantillas.</p></div></div>
+<div class="grid cols-2">
+{% for b in items + [None] %}
+<div class="card">
+  <h2>{{ b.name if b else 'Nueva identidad' }} {% if b and b.is_default %}<span class="badge ok">predeterminada</span>{% endif %}</h2>
+  {% if b and b.logo %}<p><img class="logo-preview" src="/branding/{{ b.id }}/logo" alt="Logotipo"></p>{% endif %}
+  <form method="post" action="/branding" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">{% if b %}<input type="hidden" name="id" value="{{ b.id }}">{% endif %}
+    {% set ro = 'disabled' if role_level < 3 else '' %}
+    <div class="form-row"><div class="field"><label>Nombre interno</label><input type="text" name="name" value="{{ b.name if b else '' }}" required {{ ro }}></div>
+      <div class="field"><label>Razón social / marca</label><input type="text" name="company_name" value="{{ b.company_name if b else '' }}" required {{ ro }}></div></div>
+    <div class="form-row"><div class="field"><label>Color principal</label><input type="color" name="primary_color" value="{{ b.primary_color if b else '#1F3A5F' }}" {{ ro }}></div>
+      <div class="field"><label>Color de acento</label><input type="color" name="accent_color" value="{{ b.accent_color if b else '#E07A1F' }}" {{ ro }}></div></div>
+    <div class="field"><label>Texto del pie de página</label><input type="text" name="footer_text" value="{{ b.footer_text if b else '' }}" placeholder="AutomaProX · www.ejemplo.com" {{ ro }}></div>
+    <div class="field"><label>Logotipo (PNG, JPG o SVG, máx. 2 MB)</label><input type="file" name="logo" accept="image/png,image/jpeg,image/svg+xml" {{ ro }}></div>
+    {% if b and b.logo %}<label class="check"><input type="checkbox" name="remove_logo" {{ ro }}><span>Quitar logotipo</span></label>{% endif %}
+    <label class="check"><input type="checkbox" name="is_default" {{ 'checked' if b and b.is_default }} {{ ro }}><span>Usar como identidad predeterminada</span></label>
+    {% if role_level >= 3 %}<button class="btn primary">Guardar</button>{% endif %}
+  </form>
+</div>
+{% endfor %}
+</div>
+{% endblock %}

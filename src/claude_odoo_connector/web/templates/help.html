@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% block title %}Conectar Claude{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Conectar Claude con este servidor</h1><p>Endpoint MCP (Streamable HTTP): <code>{{ settings.mcp_resource_url }}</code></p></div></div>
+<div class="grid cols-2">
+<div class="card"><h2>claude.ai y Claude Desktop (OAuth)</h2>
+<ol>
+  <li>En Claude: <b>Configuración → Conectores → Añadir conector personalizado</b>.</li>
+  <li>Nombre: <i>Odoo</i>. URL: <code>{{ settings.mcp_resource_url }}</code>.</li>
+  <li>Pulsa <b>Conectar</b>: se abrirá este panel. Inicia sesión, elige instancias y permisos y pulsa <b>Autorizar</b>.</li>
+  <li>En la conversación, activa el conector y pide, por ejemplo: «¿Sobre qué instancias de Odoo puedo trabajar?».</li>
+</ol>
+<p class="muted">En planes Team/Enterprise un propietario de la organización debe añadir el conector. Claude se conecta desde la infraestructura de Anthropic: el servidor debe ser accesible públicamente por HTTPS.</p>
+</div>
+<div class="card"><h2>Claude Code (token personal)</h2>
+<p>Crea un token en <a href="/access">Accesos MCP</a> y ejecuta:</p>
+<pre class="light">claude mcp add --transport http odoo {{ settings.mcp_resource_url }} \
+  --header "Authorization: Bearer coc_pat_XXXXXXXX"</pre>
+<p>O con OAuth (sin token): <code>claude mcp add --transport http odoo {{ settings.mcp_resource_url }}</code> y después <code>/mcp</code> para autenticarte.</p>
+<h3>Conector con cabeceras (claude.ai)</h3>
+<p>Si prefieres token en lugar de OAuth, en el diálogo del conector añade la cabecera <code>Authorization</code> con el valor <code>Bearer coc_pat_…</code>.</p>
+</div>
+</div>
+<div class="card"><h2>Ejemplos de uso</h2>
+<ul>
+  <li>«Trabaja sobre la instancia <i>Odoo - Cliente A</i>.»</li>
+  <li>«Busca todos los clientes de Almería que tengan oportunidades abiertas y prepara un informe con su situación comercial.»</li>
+  <li>«Genera el informe de situación comercial del último trimestre en PDF.»</li>
+  <li>«Haz una auditoría de calidad de datos de contactos y CRM.»</li>
+  <li>«Crea una oportunidad para ACME de 12.000 € y programa una llamada para el lunes.» (requiere permisos de escritura)</li>
+  <li>«Exporta a Excel las facturas vencidas.»</li>
+</ul></div>
+{% endblock %}

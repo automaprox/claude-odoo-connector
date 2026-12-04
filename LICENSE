@@ -1,0 +1,44 @@
+LICENCIA DE SOFTWARE PROPIETARIO
+Claude–Odoo Connector
+
+Copyright (c) 2026 AutomaProX. Todos los derechos reservados.
+
+1. TITULARIDAD
+   El presente software, incluido su código fuente, código objeto, documentación, plantillas de
+   informes, diseños de interfaz y demás materiales que lo acompañan (en adelante, el "Software"),
+   es propiedad exclusiva de AutomaProX (en adelante, el "Titular"). Todos los derechos de propiedad
+   intelectual e industrial sobre el Software corresponden al Titular.
+
+2. USO PERMITIDO
+   Sólo se permite usar, copiar, modificar, instalar o desplegar el Software a las personas físicas o
+   jurídicas que dispongan de autorización expresa y por escrito del Titular, y únicamente dentro del
+   alcance de dicha autorización.
+
+3. RESTRICCIONES
+   Salvo autorización expresa y por escrito del Titular, queda prohibido:
+   a) distribuir, sublicenciar, vender, alquilar, ceder o poner a disposición de terceros el Software,
+      total o parcialmente, incluso de forma gratuita;
+   b) ofrecer el Software como servicio a terceros;
+   c) eliminar o alterar los avisos de titularidad o de licencia;
+   d) utilizar el Software para desarrollar un producto competidor.
+
+4. CONTRIBUCIONES
+   Cualquier contribución (código, documentación, plantillas u otros materiales) que se incorpore al
+   Software se entenderá cedida al Titular con carácter exclusivo, salvo pacto escrito en contrario,
+   tal como se describe en CONTRIBUTING.md.
+
+5. COMPONENTES DE TERCEROS
+   El Software utiliza bibliotecas de terceros que se rigen por sus propias licencias (entre otras,
+   MIT, BSD, Apache 2.0, LGPL). Nada en esta licencia restringe los derechos que dichas licencias
+   otorgan sobre esos componentes. Odoo es una marca de Odoo S.A.; Claude y Anthropic son marcas de
+   Anthropic PBC. Este Software no está afiliado a ninguna de ellas.
+
+6. AUSENCIA DE GARANTÍA
+   EL SOFTWARE SE PROPORCIONA "TAL CUAL", SIN GARANTÍAS DE NINGÚN TIPO, EXPRESAS O IMPLÍCITAS. EN
+   NINGÚN CASO EL TITULAR SERÁ RESPONSABLE DE DAÑOS DERIVADOS DEL USO O DE LA IMPOSIBILIDAD DE USO DEL
+   SOFTWARE, EN LA MEDIDA MÁXIMA PERMITIDA POR LA LEY APLICABLE.
+
+7. LEGISLACIÓN APLICABLE
+   Esta licencia se rige por la legislación española.
+
+Para solicitar autorizaciones o licencias comerciales, contacte con AutomaProX.

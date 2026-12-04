@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block title %}Acceso{% endblock %}
+{% block public %}
+<div class="auth-wrap"><div class="auth-card">
+  <div class="logo">Claude<i>–</i>Odoo Connector</div>
+  <p class="muted">Inicia sesión en el panel de administración.</p>
+  {% if error %}<div class="alert error">{{ error }}</div>{% endif %}
+  {% for f in flashes %}<div class="alert {{ f.kind }}">{{ f.message }}</div>{% endfor %}
+  <form method="post" action="/login">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}"><input type="hidden" name="next" value="{{ next }}">
+    <div class="field"><label for="email">Correo electrónico</label><input id="email" type="email" name="email" required autofocus autocomplete="username"></div>
+    <div class="field"><label for="password">Contraseña</label><input id="password" type="password" name="password" required autocomplete="current-password"></div>
+    <button class="btn primary" type="submit">Entrar</button>
+  </form>
+</div></div>
+{% endblock %}

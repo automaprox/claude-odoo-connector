@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block title %}Instancias{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Instancias de Odoo</h1><p>Conexiones registradas. Las API keys se guardan cifradas y nunca se muestran.</p></div>
+  {% if role_level >= 2 %}<div class="actions"><a class="btn primary" href="/connections/new">Nueva instancia</a></div>{% endif %}</div>
+{% if not has_principals %}<div class="alert info">Aún no tienes accesos MCP. Crea un token o conecta Claude por OAuth en <a href="/access">Accesos MCP</a> para poder seleccionar la instancia activa.</div>{% endif %}
+<div class="card flush">
+{% if connections %}
+<table class="list"><thead><tr><th>Instancia</th><th>URL / base de datos</th><th>Versión</th><th>Acceso</th><th>Estado</th><th class="right">Acciones</th></tr></thead><tbody>
+{% for c in connections %}{% set p = policies[c.id] %}
+<tr>
+  <td><a href="/connections/{{ c.id }}"><b>{{ c.name }}</b></a>{% if c.id in active_ids %} <span class="badge dark">activa</span>{% endif %}<br><small class="mono">{{ c.slug }}</small></td>
+  <td><small>{{ c.url }}</small><br><span class="mono">{{ c.database }}</span> · <small>{{ c.username }}</small></td>
+  <td>{{ c.detected_version or c.declared_version }}<br><small>{{ c.transport }}</small></td>
+  <td>{% if p.allow_write %}<span class="badge warn">lectura/escritura</span>{% else %}<span class="badge info">solo lectura</span>{% endif %}</td>
+  <td><span class="dot {{ c.status }}"></span>{{ {'ok':'Conectada','error':'Error','unknown':'Sin comprobar'}[c.status] }}{% if not c.is_enabled %}<br><span class="badge">desactivada</span>{% endif %}<br><small>{{ c.last_checked_at|dt }}</small></td>
+  <td class="right nowrap">
+    <form class="inline" method="post" action="/connections/{{ c.id }}/activate"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="btn small">Activar</button></form>
+    {% if role_level >= 2 %}<form class="inline" method="post" action="/connections/{{ c.id }}/test"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="btn small">Probar</button></form>{% endif %}
+    <a class="btn small" href="/connections/{{ c.id }}">Editar</a>
+  </td>
+</tr>
+{% endfor %}
+</tbody></table>
+{% else %}<div class="empty">No hay instancias registradas.</div>{% endif %}
+</div>
+<p class="muted"><b>Activar</b> selecciona la instancia sobre la que trabajará Claude en todos tus accesos MCP. Claude también puede cambiarla en la conversación (queda registrado en la auditoría).</p>
+{% endblock %}

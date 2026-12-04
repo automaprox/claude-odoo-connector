@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% block title %}Resumen{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Resumen</h1><p>Estado general del conector y actividad de las últimas 24 horas.</p></div>
+  <div class="actions"><a class="btn" href="/help">Conectar Claude</a>{% if role_level >= 2 %}<a class="btn primary" href="/connections/new">Nueva instancia</a>{% endif %}</div></div>
+{% if pending_approvals %}<div class="alert warn">Hay <b>{{ pending_approvals }}</b> operación(es) esperando aprobación. <a href="/approvals">Revisar</a></div>{% endif %}
+<div class="grid cols-4">
+  <div class="stat"><div class="label">Instancias Odoo</div><div class="value">{{ stats.connections }}</div><div class="sub">{{ stats.connections_error }} con error</div></div>
+  <div class="stat"><div class="label">Accesos MCP activos</div><div class="value">{{ stats.tokens + stats.grants }}</div><div class="sub">{{ stats.tokens }} tokens · {{ stats.grants }} OAuth</div></div>
+  <div class="stat"><div class="label">Operaciones de Claude (24 h)</div><div class="value">{{ stats.ops_24h }}</div><div class="sub">{{ stats.writes_24h }} escrituras</div></div>
+  <div class="stat"><div class="label">Errores y denegaciones (24 h)</div><div class="value">{{ stats.errors_24h }}</div><div class="sub"><a href="/audit?status=error">Ver errores</a></div></div>
+</div>
+<div class="grid cols-2 mt">
+  <div class="card flush">
+    <div class="card-head pad"><h2>Instancias</h2><a href="/connections">Gestionar</a></div>
+    {% if connections %}
+    <table class="list"><thead><tr><th>Instancia</th><th>Versión</th><th>Estado</th></tr></thead><tbody>
+    {% for c in connections %}<tr><td><a href="/connections/{{ c.id }}"><b>{{ c.name }}</b></a><br><small>{{ c.database }}</small></td>
+      <td>{{ c.detected_version or c.declared_version }}</td>
+      <td><span class="dot {{ c.status }}"></span>{{ {'ok':'Conectada','error':'Error','unknown':'Sin comprobar'}[c.status] }}{% if not c.is_enabled %} <span class="badge">desactivada</span>{% endif %}</td></tr>{% endfor %}
+    </tbody></table>
+    {% else %}<div class="empty">Todavía no hay instancias. <a href="/connections/new">Registra la primera</a>.</div>{% endif %}
+  </div>
+  <div class="card flush">
+    <div class="card-head pad"><h2>Actividad reciente</h2><a href="/audit">Auditoría completa</a></div>
+    <table class="list"><tbody>
+    {% for e in recent %}<tr><td class="nowrap"><small>{{ e.ts|dt }}</small></td><td><a href="/audit/{{ e.id }}">{{ e.action }}</a>{% if e.model %} <small class="mono">{{ e.model }}</small>{% endif %}<br><small>{{ e.actor_label }}{% if e.connection_label %} · {{ e.connection_label }}{% endif %}</small></td><td><span class="badge {{ e.status }}">{{ e.status }}</span></td></tr>
+    {% else %}<tr><td class="empty">Sin actividad todavía.</td></tr>{% endfor %}
+    </tbody></table>
+  </div>
+</div>
+{% endblock %}

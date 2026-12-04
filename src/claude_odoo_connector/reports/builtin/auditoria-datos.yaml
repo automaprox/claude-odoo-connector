@@ -1,0 +1,49 @@
+slug: auditoria-datos
+name: Auditoría de calidad de datos
+description: >-
+  Revisión de la calidad e integridad de los datos de Odoo: registros incompletos, duplicados,
+  incoherencias entre módulos y propuesta de corrección. No modifica datos.
+cover:
+  enabled: true
+  document_label: Auditoría de datos
+  confidentiality: Documento confidencial — uso interno
+table_of_contents: true
+number_sections: true
+default_formats: [pdf, xlsx]
+style_notes: Tono técnico-divulgativo, preciso. Cuantifica siempre (nº de registros y % sobre el total).
+sections:
+  - key: resumen
+    title: Resumen de la auditoría
+    expects: [text, kpis]
+    guidance: Alcance, fecha, nº de registros analizados y puntuación global de calidad; KPI de incidencias por gravedad.
+  - key: alcance_metodologia
+    title: Alcance y metodología
+    expects: [text]
+    guidance: Áreas revisadas (contactos, CRM, ventas, facturación…) y criterios aplicados.
+  - key: contactos
+    title: Contactos y clientes
+    required: false
+    expects: [text, tables]
+    guidance: Contactos sin email, teléfono, NIF/CIF, provincia o país; empresas sin contactos; duplicados probables.
+  - key: crm
+    title: CRM y oportunidades
+    required: false
+    expects: [text, tables]
+    guidance: Oportunidades sin cliente, importe, responsable, actividad o con fecha de cierre vencida.
+  - key: ventas_facturacion
+    title: Ventas y facturación
+    required: false
+    expects: [text, tables]
+    guidance: Presupuestos caducados, pedidos pendientes de facturar, facturas vencidas o en borrador antiguas.
+  - key: incoherencias
+    title: Incoherencias entre áreas
+    required: false
+    expects: [text, tables]
+    guidance: Datos contradictorios entre modelos (p. ej. oportunidad ganada sin pedido, pedido sin oportunidad).
+  - key: plan_correccion
+    title: Plan de corrección
+    expects: [text, tables]
+    guidance: Tabla priorizada (gravedad, área, nº de registros, acción, responsable sugerido).
+  - key: conclusiones
+    title: Conclusiones
+    expects: [text]

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Panel{% endblock %} · Claude–Odoo Connector</title>
+<link rel="stylesheet" href="/static/css/app.css?v={{ app_version }}">
+<script src="/static/js/app.js?v={{ app_version }}" defer></script>
+</head>
+<body>
+{% if user %}
+<div class="layout">
+  <aside class="sidebar">
+    <div class="brand"><b>Claude–Odoo Connector</b><span>Panel de administración · v{{ app_version }}</span></div>
+    <nav class="nav">
+      {% macro item(href, label, count=0) -%}
+        <a href="{{ href }}" class="{{ 'active' if (path == href or (href != '/' and path.startswith(href))) else '' }}">{{ label }}{% if count %}<span class="count">{{ count }}</span>{% endif %}</a>
+      {%- endmacro %}
+      {{ item('/', 'Resumen') }}
+      <div class="group">Odoo</div>
+      {{ item('/connections', 'Instancias') }}
+      {{ item('/approvals', 'Aprobaciones', pending_approvals) }}
+      <div class="group">Informes</div>
+      {{ item('/reports', 'Informes generados') }}
+      {{ item('/templates', 'Plantillas') }}
+      {{ item('/branding', 'Identidad corporativa') }}
+      <div class="group">Seguridad</div>
+      {{ item('/access', 'Accesos MCP') }}
+      {{ item('/audit', 'Auditoría') }}
+      {% if role_level >= 3 %}
+      <div class="group">Sistema</div>
+      {{ item('/settings', 'Estado y registros') }}
+      {{ item('/users', 'Usuarios del panel') }}
+      {% endif %}
+      {{ item('/help', 'Conectar Claude') }}
+    </nav>
+    <div class="me">
+      <b>{{ user.name }}</b>
+      <span class="muted">{{ ROLE_LABEL[user.role] }}</span> ·
+      <a href="/account">Mi cuenta</a> ·
+      <form method="post" action="/logout"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button type="submit">Salir</button></form>
+    </div>
+  </aside>
+  <main class="main">
+    {% for f in flashes %}<div class="alert {{ f.kind }}">{{ f.message }}</div>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% else %}
+  {% block public %}{% endblock %}
+{% endif %}
+</body>
+</html>

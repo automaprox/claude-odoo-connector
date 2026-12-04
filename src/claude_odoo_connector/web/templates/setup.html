@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}Configuración inicial{% endblock %}
+{% block public %}
+<div class="auth-wrap"><div class="auth-card">
+  <div class="logo">Claude<i>–</i>Odoo Connector</div>
+  <p class="muted">Configuración inicial: crea la cuenta de administrador. Esta pantalla sólo está disponible mientras no exista ningún usuario.</p>
+  {% for e in errors or [] %}<div class="alert error">{{ e }}</div>{% endfor %}
+  <form method="post" action="/setup">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <div class="field"><label>Código de configuración</label><input type="text" name="setup_code" required autocomplete="off" class="mono"><div class="hint">Se muestra en el registro del servidor al arrancar: <code>docker compose logs app | grep -i "código"</code></div></div>
+    <div class="field"><label>Nombre</label><input type="text" name="name" value="{{ name or '' }}" required></div>
+    <div class="field"><label>Correo electrónico</label><input type="email" name="email" value="{{ email or '' }}" required autocomplete="username"></div>
+    <div class="field"><label>Contraseña</label><input type="password" name="password" required autocomplete="new-password"><div class="hint">Mínimo 12 caracteres y tres tipos (mayúsculas, minúsculas, números, símbolos).</div></div>
+    <div class="field"><label>Repite la contraseña</label><input type="password" name="password2" required autocomplete="new-password"></div>
+    <button class="btn primary" type="submit">Crear administrador</button>
+  </form>
+</div></div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}{% block title %}Estado y registros{% endblock %}
+{% block content %}
+<div class="page-head"><div><h1>Estado del servicio y registros técnicos</h1><p>Configuración efectiva (los secretos nunca se muestran). Se modifica mediante variables de entorno en el servidor.</p></div></div>
+<div class="grid cols-2">
+<div class="card"><h2>Servicio</h2><dl class="kv">
+  <dt>Versión</dt><dd>{{ info.version }} ({{ info.environment }})</dd>
+  <dt>Base de datos</dt><dd>{% if info.db_ok %}<span class="badge ok">operativa</span>{% else %}<span class="badge error">sin conexión</span>{% endif %}</dd>
+  <dt>URL pública</dt><dd class="mono">{{ info.public_url }}</dd>
+  <dt>Endpoint MCP</dt><dd class="mono">{{ info.mcp_url }}</dd>
+  <dt>Metadatos OAuth</dt><dd class="mono"><small>{{ info.oauth_metadata }}</small></dd>
+  <dt>Datos persistentes</dt><dd class="mono">{{ info.data_dir }} · informes {{ info.reports_size|size }}</dd>
+  <dt>Instancias / clientes OAuth</dt><dd>{{ info.connections }} / {{ info.oauth_clients }}</dd>
+</dl></div>
+<div class="card"><h2>Servidor MCP y seguridad</h2><dl class="kv">
+  <dt>OAuth 2.1 (claude.ai)</dt><dd>{{ 'Activado' if info.oauth_enabled else 'Desactivado' }}</dd>
+  <dt>Tokens personales</dt><dd>{{ 'Activados' if info.static_tokens_enabled else 'Desactivados' }}</dd>
+  <dt>Duración token OAuth</dt><dd>{{ info.access_ttl_min }} min (con renovación)</dd>
+  <dt>Caducidad enlaces de informes</dt><dd>{{ info.report_link_ttl_h }} h</dd>
+  <dt>Claves de cifrado</dt><dd>{{ info.encryption_keys }} configurada(s){% if info.encryption_keys > 1 %} · rotación en curso: ejecuta <code>coc rotate-keys</code>{% endif %}</dd>
+  <dt>Odoo en red privada</dt><dd>{{ 'Permitido' if info.allow_private else 'Bloqueado (protección SSRF)' }}</dd>
+  <dt>Odoo por HTTP sin TLS</dt><dd>{{ 'Permitido' if info.allow_http else 'Bloqueado' }}</dd>
+</dl></div>
+</div>
+<div class="card"><div class="card-head"><h2>Registro técnico (últimas líneas)</h2>
+  <form method="get" class="filters"><div class="field"><select name="level" data-autosubmit><option value="">Todos los niveles</option>{% for l in ['ERROR','WARNING','INFO'] %}<option value="{{ l }}" {{ 'selected' if level == l }}>{{ l }}</option>{% endfor %}</select></div></form></div>
+<pre class="box">{% for line in log_lines %}{{ line }}{% else %}Sin registros.{% endfor %}</pre></div>
+{% endblock %}

@@ -1,0 +1,80 @@
+@page {
+  margin: 22mm 18mm 20mm 18mm;
+  @bottom-left { font-size: 7.5pt; color: #7A8394; font-family: "Inter", "Noto Sans", "DejaVu Sans", sans-serif; }
+  @bottom-right { font-size: 7.5pt; color: #7A8394; font-family: "Inter", "Noto Sans", "DejaVu Sans", sans-serif; }
+  @top-right { font-size: 7.5pt; color: #9AA3B2; font-family: "Inter", "Noto Sans", "DejaVu Sans", sans-serif; }
+}
+@page :first { margin: 0; @bottom-left { content: none; } @bottom-right { content: none; } @top-right { content: none; } }
+
+html { font-family: "Inter", "Noto Sans", "DejaVu Sans", sans-serif; font-size: 9.6pt; color: #1E2430; line-height: 1.5; }
+body { margin: 0; }
+
+/* ---------- portada ---------- */
+.cover { height: 297mm; position: relative; page-break-after: always; background: #FFFFFF; }
+.cover-band { position: absolute; left: 0; top: 0; bottom: 0; width: 14mm; background: var(--primary); }
+.cover-band::after { content: ""; position: absolute; left: 0; bottom: 60mm; width: 14mm; height: 38mm; background: var(--accent); }
+.cover-top { position: absolute; top: 26mm; left: 34mm; right: 22mm; }
+.cover-logo { max-height: 22mm; max-width: 70mm; }
+.cover-company { font-size: 15pt; font-weight: 700; color: var(--primary); letter-spacing: 0.02em; }
+.cover-body { position: absolute; top: 92mm; left: 34mm; right: 24mm; }
+.cover-label { text-transform: uppercase; letter-spacing: 0.16em; font-size: 8.5pt; font-weight: 600; color: var(--accent); margin-bottom: 6mm; }
+.cover-title { font-size: 27pt; line-height: 1.15; font-weight: 700; color: var(--primary); margin: 0 0 6mm 0; }
+.cover-subtitle { font-size: 13pt; color: #4A5468; font-weight: 400; }
+.cover-meta { position: absolute; left: 34mm; right: 24mm; bottom: 42mm; border-collapse: collapse; font-size: 9pt; }
+.cover-meta th { text-align: left; font-weight: 600; color: #7A8394; padding: 1.6mm 8mm 1.6mm 0; width: 42mm; border-top: 0.4pt solid #DDE2EA; }
+.cover-meta td { padding: 1.6mm 0; border-top: 0.4pt solid #DDE2EA; color: #1E2430; }
+.cover-confidential { position: absolute; left: 34mm; bottom: 22mm; font-size: 7.5pt; color: #9AA3B2; text-transform: uppercase; letter-spacing: 0.12em; }
+
+/* ---------- índice ---------- */
+.toc { page-break-after: always; }
+.toc-title { font-size: 16pt; color: var(--primary); border: none; margin-top: 0; }
+.toc ul { list-style: none; padding: 0; margin: 6mm 0 0 0; }
+.toc li { border-bottom: 0.4pt dotted #C9CFDA; padding: 2.2mm 0; }
+.toc a { color: #1E2430; text-decoration: none; display: block; }
+.toc a::after { content: target-counter(attr(href), page); float: right; color: #7A8394; }
+.toc-num { display: inline-block; width: 10mm; color: var(--accent); font-weight: 600; }
+
+/* ---------- secciones ---------- */
+.section { margin-bottom: 7mm; }
+h2 { font-size: 14pt; color: var(--primary); margin: 0 0 4mm 0; padding-bottom: 2mm; border-bottom: 1.4pt solid var(--primary);
+     page-break-after: avoid; bookmark-level: 1; bookmark-label: content(); }
+h2 .num { color: var(--accent); margin-right: 3mm; }
+.prose h1, .prose h2, .prose h3 { border: none; font-size: 11pt; color: var(--primary); margin: 4mm 0 2mm 0; bookmark-level: none; }
+.prose h4 { font-size: 10pt; margin: 3mm 0 1.5mm 0; }
+.prose p { margin: 0 0 2.6mm 0; text-align: justify; hyphens: auto; }
+.prose ul, .prose ol { margin: 0 0 3mm 0; padding-left: 6mm; }
+.prose li { margin-bottom: 1mm; }
+.prose strong { color: #111722; }
+.prose blockquote { margin: 3mm 0; padding: 2mm 4mm; border-left: 2.5pt solid var(--accent); background: #FAF6F1; color: #3A4250; }
+.prose code { font-family: "JetBrains Mono", "DejaVu Sans Mono", monospace; font-size: 8.5pt; background: #F1F3F7; padding: 0 1mm; }
+.prose table { width: 100%; border-collapse: collapse; margin: 3mm 0; font-size: 8.6pt; }
+.prose th { background: var(--primary); color: white; text-align: left; padding: 1.6mm 2mm; }
+.prose td { padding: 1.4mm 2mm; border-bottom: 0.4pt solid #E3E7EE; }
+
+/* ---------- KPI ---------- */
+.kpis { display: flex; flex-wrap: wrap; gap: 3mm; margin: 2mm 0 5mm 0; }
+.kpi { flex: 1 1 36mm; min-width: 36mm; border: 0.5pt solid #E1E5EC; border-top: 2.2pt solid var(--accent); padding: 3mm 3.5mm; background: #FBFCFD; page-break-inside: avoid; }
+.kpi-label { font-size: 7.4pt; text-transform: uppercase; letter-spacing: 0.06em; color: #6B7487; }
+.kpi-value { font-size: 15pt; font-weight: 700; color: var(--primary); margin-top: 1mm; }
+.kpi-hint { font-size: 7.6pt; color: #6B7487; margin-top: 0.6mm; }
+.trend { font-size: 8pt; margin-left: 2mm; vertical-align: middle; }
+.trend.up { color: #2E8B57; } .trend.down { color: #C0392B; } .trend.flat { color: #9AA3B2; }
+
+/* ---------- tablas ---------- */
+.table-block { margin: 3mm 0 5mm 0; }
+.table-title { page-break-after: avoid; font-weight: 600; color: #2A3242; margin-bottom: 1.5mm; font-size: 9pt; }
+table.data { width: 100%; border-collapse: collapse; font-size: 8.3pt; }
+table.data thead { display: table-header-group; }
+table.data th { background: var(--primary); color: #FFFFFF; text-align: left; font-weight: 600; padding: 1.8mm 2mm; }
+table.data td { padding: 1.5mm 2mm; border-bottom: 0.4pt solid #E3E7EE; vertical-align: top; }
+table.data tr { page-break-inside: avoid; }
+table.data tbody tr:nth-child(even) td { background: #F7F9FB; }
+table.data td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.table-note { font-size: 7.5pt; color: #7A8394; margin-top: 1mm; }
+
+/* ---------- gráficos ---------- */
+figure.chart { margin: 3mm 0 5mm 0; page-break-inside: avoid; }
+figure.chart img { width: 100%; }
+figure.chart figcaption { page-break-after: avoid; font-weight: 600; color: #2A3242; font-size: 9pt; margin-bottom: 1mm; }
+
+.colophon { margin-top: 10mm; padding-top: 3mm; border-top: 0.4pt solid #DDE2EA; font-size: 7.4pt; color: #8A93A4; }

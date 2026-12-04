@@ -1,0 +1,104 @@
+{% extends "base.html" %}{% block title %}{{ conn.name if conn else 'Nueva instancia' }}{% endblock %}
+{% block content %}
+{% set can_edit = role_level >= 2 %}
+<div class="page-head"><div><h1>{{ conn.name if conn else 'Nueva instancia de Odoo' }}</h1>
+  <p>{% if conn %}<span class="dot {{ conn.status }}"></span>{{ conn.status_message or 'Conexión sin comprobar.' }}{% else %}Registra una instalación/base de datos de Odoo. Se validará la conexión al guardar.{% endif %}</p></div>
+  {% if conn and can_edit %}<div class="actions"><form method="post" action="/connections/{{ conn.id }}/test"><input type="hidden" name="csrf_token" value="{{ csrf }}"><button class="btn">Probar conexión</button></form></div>{% endif %}</div>
+{% for e in errors or [] %}<div class="alert error">{{ e }}</div>{% endfor %}
+
+<div class="grid cols-2">
+<div class="card">
+  <h2>Datos de conexión</h2>
+  <form method="post" action="{{ '/connections/%d' % conn.id if conn else '/connections/new' }}" autocomplete="off">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <div class="field"><label>Nombre identificativo</label><input type="text" name="name" required maxlength="120" value="{{ conn.name if conn else form.name or '' }}" placeholder="Odoo - Cliente A" {{ 'disabled' if not can_edit }}></div>
+    <div class="field"><label>URL de la instancia</label><input type="url" name="url" required value="{{ conn.url if conn else form.url or '' }}" placeholder="https://erp.cliente.com" {{ 'disabled' if not can_edit }}><div class="hint">Debe ser HTTPS. Si pegas la URL del navegador (…/web, …/odoo) se ajusta automáticamente.</div></div>
+    <div class="form-row">
+      <div class="field"><label>Base de datos</label><input type="text" name="database" required value="{{ conn.database if conn else form.database or '' }}" {{ 'disabled' if not can_edit }}></div>
+      <div class="field"><label>Usuario de conexión</label><input type="text" name="username" required value="{{ conn.username if conn else form.username or '' }}" placeholder="usuario@empresa.com" {{ 'disabled' if not can_edit }}></div>
+    </div>
+    <div class="field"><label>API key de Odoo</label>
+      <input type="password" name="api_key" {{ '' if conn else 'required' }} autocomplete="new-password" placeholder="{{ ('Guardada (••••' ~ conn.api_key_hint ~ '). Déjalo vacío para mantenerla.') if conn else '' }}" {{ 'disabled' if not can_edit }}>
+      <div class="hint">Odoo → Preferencias → Seguridad de la cuenta → Nueva API key. Usa un usuario dedicado con los permisos mínimos. En Odoo 20+ puedes crear una clave de <b>solo lectura</b>.</div></div>
+    <div class="form-row">
+      <div class="field"><label>Versión de Odoo</label><select name="declared_version" {{ 'disabled' if not can_edit }}>{% for v in versions %}<option value="{{ v }}" {{ 'selected' if (conn and conn.declared_version == v) or (not conn and (form.declared_version or 'auto') == v) }}>{{ 'Detectar automáticamente' if v == 'auto' else v }}</option>{% endfor %}</select>
+        {% if conn and conn.detected_version %}<div class="hint">Detectada: {{ conn.detected_version }}</div>{% endif %}</div>
+      <div class="field"><label>Protocolo</label><select name="transport" {{ 'disabled' if not can_edit }}>
+        {% for v, l in [('auto','Automático (recomendado)'),('json2','JSON-2 (Odoo 19+)'),('jsonrpc','JSON-RPC (todas)')] %}<option value="{{ v }}" {{ 'selected' if (conn and conn.transport == v) or (not conn and (form.transport or 'auto') == v) }}>{{ l }}</option>{% endfor %}</select></div>
+    </div>
+    <label class="check"><input type="checkbox" name="verify_tls" {{ 'checked' if (not conn and form.get('verify_tls', True)) or (conn and conn.verify_tls) }} {{ 'disabled' if not can_edit }}><span>Verificar certificado TLS <small>Desactívalo sólo para certificados internos de confianza.</small></span></label>
+    {% if conn %}<label class="check"><input type="checkbox" name="is_enabled" {{ 'checked' if conn.is_enabled }} {{ 'disabled' if not can_edit }}><span>Instancia habilitada <small>Si se desactiva, Claude deja de poder usarla.</small></span></label>{% endif %}
+    <div class="field"><label>Notas internas</label><textarea name="notes" {{ 'disabled' if not can_edit }}>{{ conn.notes if conn else form.notes or '' }}</textarea></div>
+    {% if can_edit %}<button class="btn primary">{{ 'Guardar cambios' if conn else 'Registrar y probar conexión' }}</button>{% endif %}
+  </form>
+</div>
+
+{% if conn %}
+<div>
+  <div class="card"><h2>Información detectada</h2>
+    <dl class="kv">
+      <dt>Identificador</dt><dd class="mono">{{ conn.slug }}</dd>
+      <dt>Versión</dt><dd>{{ conn.detected_version or '—' }}</dd>
+      <dt>Empresa</dt><dd>{{ conn.company_name or '—' }}</dd>
+      <dt>UID Odoo</dt><dd>{{ conn.odoo_uid or '—' }}</dd>
+      <dt>Última comprobación</dt><dd>{{ conn.last_checked_at|dt }}</dd>
+      <dt>Módulos instalados</dt><dd>{% if conn.installed_modules %}<details><summary>{{ conn.installed_modules|length }} módulos</summary><small>{{ conn.installed_modules|join(', ') }}</small></details>{% else %}—{% endif %}</dd>
+    </dl>
+  </div>
+  <div class="card"><h2>Errores recientes</h2>
+    {% if errors_log %}<table class="list"><tbody>{% for e in errors_log %}<tr><td class="nowrap"><small>{{ e.ts|dt }}</small></td><td><a href="/audit/{{ e.id }}">{{ e.action }}</a><br><small>{{ (e.message or '')[:180] }}</small></td></tr>{% endfor %}</tbody></table>
+    {% else %}<p class="muted">Sin errores registrados.</p>{% endif %}
+  </div>
+</div>
+{% endif %}
+</div>
+
+{% if conn %}
+<div class="card" id="policy">
+  <div class="card-head"><h2>Política de seguridad de esta instancia</h2>{% if role_level < 3 %}<span class="badge">sólo administradores</span>{% endif %}</div>
+  <p class="muted">Se aplica además de los permisos del usuario de Odoo y de las reglas fijas del conector (modelos de seguridad, secretos y campos sensibles nunca son accesibles).</p>
+  <form method="post" action="/connections/{{ conn.id }}/policy">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    {% set ro = 'disabled' if role_level < 3 else '' %}
+    <div class="grid cols-2">
+      <div>
+        <fieldset><legend>Permisos</legend>
+          <label class="check"><input type="checkbox" name="allow_write" {{ 'checked' if policy.allow_write }} {{ ro }}><span>Permitir operaciones de escritura <small>Crear, modificar, notas, actividades y acciones de negocio.</small></span></label>
+          <label class="check"><input type="checkbox" name="allow_delete" {{ 'checked' if policy.allow_delete }} {{ ro }}><span>Permitir eliminar registros <small>Siempre exige confirmación expresa.</small></span></label>
+        </fieldset>
+        <fieldset><legend>Confirmación requerida</legend>
+          {% for key, label in [('create','Crear registros'),('write','Modificar registros'),('unlink','Eliminar registros'),('method','Acciones de negocio'),('message','Notas y mensajes'),('activity','Actividades')] %}
+          <div class="form-row"><div class="field"><label>{{ label }}</label></div><div class="field"><select name="confirm_{{ key }}" {{ ro }}>
+            {% for m in modes %}{% if not (key == 'unlink' and m.value == 'none') %}<option value="{{ m.value }}" {{ 'selected' if policy['confirm_' ~ key] == m }}>{{ {'none':'Sin confirmación','chat':'Confirmación del usuario en el chat','panel':'Aprobación en el panel'}[m.value] }}</option>{% endif %}{% endfor %}
+          </select></div></div>
+          {% endfor %}
+        </fieldset>
+        <div class="form-row">
+          <div class="field"><label>Máx. registros por lectura</label><input type="number" name="max_read_limit" min="1" max="5000" value="{{ policy.max_read_limit }}" {{ ro }}></div>
+          <div class="field"><label>Máx. registros por escritura</label><input type="number" name="max_write_records" min="1" max="1000" value="{{ policy.max_write_records }}" {{ ro }}></div>
+        </div>
+      </div>
+      <div>
+        <div class="field"><label>Modelos permitidos</label><textarea name="allowed_models" placeholder="Vacío = todos (salvo bloqueados). Uno por línea; admite comodines: crm.*" {{ ro }}>{{ policy.allowed_models|join('\n') }}</textarea></div>
+        <div class="field"><label>Modelos bloqueados</label><textarea name="blocked_models" placeholder="hr.*&#10;account.payment" {{ ro }}>{{ policy.blocked_models|join('\n') }}</textarea></div>
+        <div class="field"><label>Modelos modificables</label><textarea name="writable_models" placeholder="Vacío = todos los legibles. Ej.: res.partner, crm.lead, sale.order" {{ ro }}>{{ policy.writable_models|join('\n') }}</textarea></div>
+        <div class="field"><label>Acciones de negocio permitidas</label><textarea name="allowed_methods" {{ ro }}>{{ policy.allowed_methods|join('\n') }}</textarea><div class="hint">Nombres de método (p. ej. action_confirm) o modelo.método.</div></div>
+        <div class="field"><label>Campos ocultos</label><textarea name="hidden_fields" placeholder="hr.employee.identification_id&#10;res.partner.bank_ids" {{ ro }}>{{ policy.hidden_fields|join('\n') }}</textarea></div>
+      </div>
+    </div>
+    {% if role_level >= 3 %}<button class="btn primary">Guardar política</button>{% endif %}
+  </form>
+</div>
+
+{% if role_level >= 3 %}
+<div class="card"><h2>Eliminar conexión</h2>
+  <p class="muted">Se borrarán la conexión y sus credenciales cifradas. La auditoría y los informes generados se conservan.</p>
+  <form method="post" action="/connections/{{ conn.id }}/delete" class="filters" data-confirm="¿Eliminar definitivamente esta conexión?">
+    <input type="hidden" name="csrf_token" value="{{ csrf }}">
+    <div class="field"><label>Escribe «{{ conn.name }}» para confirmar</label><input type="text" name="confirm_name" required></div>
+    <button class="btn danger">Eliminar</button>
+  </form>
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}
